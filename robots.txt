@@ -1,0 +1,14 @@
+# AI training crawlers: please stay out.
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: meta-externalagent
+User-agent: Amazonbot
+User-agent: Bytespider
+User-agent: CCBot
+Disallow: /
+
+# Everyone else, including search engines, is welcome.
+User-agent: *
+Disallow:
