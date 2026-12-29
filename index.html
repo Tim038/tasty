@@ -3,10 +3,164 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>My site</title>
+  <title>trict.eu</title>
+  <meta name="description" content="Five letters, waiting for a beginning.">
+  <meta name="theme-color" content="#12372a">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2312372a'/%3E%3Cpath d='M13 6h6v6h5v5h-5v6h5v4h-11v-10h-5v-5h5z' fill='%23e4f59a'/%3E%3C/svg%3E">
+  <style>
+    :root { --bg: #12372a; --fg: #e4f59a; }
+    [data-word="strict"]    { --bg: #efefec; --fg: #111111; }
+    [data-word="district"]  { --bg: #1f3fd1; --fg: #ffffff; }
+    [data-word="restrict"]  { --bg: #f4c20d; --fg: #1a1500; }
+    [data-word="constrict"] { --bg: #b52a17; --fg: #ffffff; }
+
+    * { box-sizing: border-box; margin: 0; }
+
+    body {
+      min-height: 100vh;
+      min-height: 100svh;
+      display: grid;
+      grid-template-rows: 1fr auto;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      transition: background-color .6s, color .6s;
+    }
+
+    main {
+      align-self: center;
+      padding: 2rem 5vw;
+    }
+
+    h1 {
+      display: flex;
+      font-size: min(24vw, 34vh);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -.05em;
+      white-space: nowrap;
+      transform-origin: left;
+      transition: transform .7s cubic-bezier(.2, .8, .2, 1);
+    }
+
+    /* Widths are set in em by the script so they survive resizing. */
+    .part {
+      overflow: hidden;
+      transition: width .7s cubic-bezier(.2, .8, .2, 1);
+    }
+    [data-word="constrict"] h1 { transform: scaleX(.72); }
+
+    .meaning {
+      min-height: 3em;
+      max-width: 26em;
+      margin-top: .75rem;
+      font-size: clamp(1.15rem, 2.2vw, 1.75rem);
+      line-height: 1.4;
+      text-wrap: balance;
+    }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .25rem clamp(.9rem, 4vw, 1.75rem);
+      padding: 1.5rem 5vw max(1.5rem, env(safe-area-inset-bottom));
+    }
+
+    button {
+      min-height: 44px;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      font-size: 1.0625rem;
+      cursor: pointer;
+      text-decoration: underline transparent 2px;
+      text-underline-offset: .35em;
+      transition: text-decoration-color .2s;
+    }
+    button:hover, button[aria-pressed="true"] { text-decoration-color: currentColor; }
+    button:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, body { transition: none !important; }
+    }
+  </style>
 </head>
 <body>
-  <h1>Hello!</h1>
-  <p>My site is live.</p>
+  <main>
+    <h1 aria-label="trict.eu"><span class="part" id="before" aria-hidden="true"></span><span aria-hidden="true">trict</span><span class="part" id="after" aria-hidden="true">.eu</span></h1>
+    <p class="meaning" id="meaning">Five letters, waiting for a beginning.</p>
+  </main>
+
+  <nav aria-label="Words" hidden>
+    <button type="button" data-go="strict">strict</button>
+    <button type="button" data-go="district">district</button>
+    <button type="button" data-go="restrict">restrict</button>
+    <button type="button" data-go="constrict">constrict</button>
+    <button type="button" data-go="trict.eu" aria-pressed="true">trict.eu</button>
+  </nav>
+
+  <script>
+    const words = {
+      'strict':    ['s',    '',    'Follows the rules. Expects you to as well.'],
+      'district':  ['dis',  '',    'A part of town with its own character.'],
+      'restrict':  ['res',  '',    'To keep something within limits.'],
+      'constrict': ['cons', '',    'To squeeze until it gets narrower.'],
+      'trict.eu':  ['',     '.eu', 'Five letters, waiting for a beginning.']
+    };
+    const root = document.documentElement;
+    const title = document.querySelector('h1');
+    const meaning = document.getElementById('meaning');
+    const buttons = document.querySelectorAll('button');
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+
+    function widthOf(text) {
+      const probe = document.createElement('span');
+      probe.textContent = text;
+      probe.style.cssText = 'position:absolute;visibility:hidden';
+      title.append(probe);
+      const em = probe.offsetWidth / parseFloat(getComputedStyle(title).fontSize);
+      probe.remove();
+      return em;
+    }
+
+    function setPart(id, text) {
+      const part = document.getElementById(id);
+      // Keep the old letters while the part closes, so they slide out of view.
+      if (text) part.textContent = text;
+      part.style.width = widthOf(text) + 'em';
+    }
+
+    function show(word) {
+      const [before, after, text] = words[word];
+      root.dataset.word = word;
+      setPart('before', before);
+      setPart('after', after);
+      title.setAttribute('aria-label', word);
+      meaning.textContent = text;
+      themeColor.content = getComputedStyle(root).getPropertyValue('--bg').trim();
+      buttons.forEach(b => b.setAttribute('aria-pressed', b.dataset.go === word));
+    }
+
+    document.querySelector('nav').hidden = false;
+    show('trict.eu');
+
+    // Play through the words once, then rest. Any click takes over.
+    const queue = Object.keys(words);
+    let timer;
+    function play() {
+      show(queue.shift());
+      if (queue.length) timer = setTimeout(play, 2200);
+    }
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      timer = setTimeout(play, 1400);
+    }
+    buttons.forEach(b => b.addEventListener('click', () => {
+      clearTimeout(timer);
+      show(b.dataset.go);
+    }));
+  </script>
 </body>
 </html>
